@@ -1650,6 +1650,19 @@
 
     .field-note strong { font-weight: 500; }
 
+    #nouveau-jeu {
+      margin: 10px 0 0;
+      font: 500 15px/1.4 var(--police);
+      text-align: center;
+    }
+
+    #nouveau-jeu a {
+      display: inline-block;
+      padding: 10px 12px;
+      color: var(--blanc);
+      text-underline-offset: 3px;
+    }
+
     /* Lien légal du menu. Volontairement DISCRET : les pages existent pour
        être fournies sur demande (presse, plateformes), pas pour concurrencer
        JOUER. Posé sous les pastilles d'étape, donc visible aux deux étapes de
@@ -2326,6 +2339,10 @@
         <span class="step-dot" data-dot="0"></span>
         <span class="step-dot" data-dot="1"></span>
       </div>
+
+      <!-- Le nouveau jeu (6 décembre 2026) : les anciens liens mènent encore
+           ici. ?src= le fait compter dans PMC Publisher, écran Jeu. -->
+      <p id="nouveau-jeu"><a href="jai-un-pote/?src=premier-jeu">Nouveau jeu : J'ai un pote</a></p>
 
       <!-- Règlement du concours et mentions légales. Discret par choix : ces
            pages doivent EXISTER et être atteignables (un lot est en jeu, et la
