@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>PMC, La ville est belle</title>
+<meta name="description" content="Écoute l'EP La ville est belle de PMC et joue à J'ai un pote." />
+<meta name="theme-color" content="#17406f" />
+<meta property="og:title" content="PMC, La ville est belle" />
+<meta property="og:description" content="L'EP sur ta plateforme, et le jeu." />
+<meta property="og:image" content="https://la-ville-est-belle-pmc.fr/assets/cover-ep-og.jpg" />
+<meta property="og:url" content="https://la-ville-est-belle-pmc.fr/liens/" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="canonical" href="https://la-ville-est-belle-pmc.fr/liens/" />
+<link rel="icon" href="../favicon.png" />
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+<link rel="preload" as="image" href="pochette.webp" />
+<style>
+  @font-face { font-family: "Flawsome"; src: url("../fonts/Flawsome-Regular.ttf") format("truetype"); font-display: swap; }
+  @font-face { font-family: "Stage Grotesk"; src: url("../fonts/StageGrotesk-Medium.otf") format("opentype"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "Stage Grotesk"; src: url("../fonts/StageGrotesk-Black.otf") format("opentype"); font-weight: 900; font-display: swap; }
+  :root { --rouge: #ee462a; --creme: #fdf3e4; --encre: #1a120c; }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--rouge); }
+  body { max-width: 480px; margin: 0 auto; color: var(--encre); font: 500 16px/1.4 "Stage Grotesk", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  a { color: inherit; -webkit-tap-highlight-color: transparent; }
+  a:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+
+  .pochette { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 100%; }
+  /* Le muret rouge de la pochette se fond dans la page. */
+  .haut { position: relative; }
+  .haut::after { content: ""; position: absolute; inset: auto 0 -1px; height: 22%; background: linear-gradient(to top, var(--rouge), transparent); }
+
+  main { position: relative; padding: 4px 20px calc(28px + env(safe-area-inset-bottom, 0px)); }
+  h1, h2 { font-family: "Flawsome", "Stage Grotesk", sans-serif; font-weight: 400; line-height: 1.02; text-wrap: balance; }
+  h1 { font-size: clamp(38px, 11.5vw, 54px); color: var(--creme); }
+  .sous { margin: 6px 0 20px; font-weight: 900; }
+
+  ul { display: grid; gap: 10px; padding: 0; list-style: none; }
+  .bouton { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 18px; border: 3px solid var(--encre); border-radius: 14px; background: var(--creme); font-size: 18px; font-weight: 900; text-decoration: none; transition: transform .12s; }
+  .bouton:active { transform: scale(.98); }
+  .bouton i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
+  .bouton span { margin-left: auto; font-weight: 500; }
+
+  .jeu { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 28px; padding: 20px 18px; border-radius: 14px; background: var(--encre); color: var(--creme); text-decoration: none; }
+  .jeu h2 { font-size: 30px; }
+  .jeu p { margin-bottom: 2px; }
+  .jeu b { flex: none; padding: 12px 18px; border-radius: 10px; background: var(--creme); color: var(--encre); font-weight: 900; }
+
+  footer { margin-top: 24px; font-size: 14px; }
+  footer nav { display: flex; gap: 20px; }
+  footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (prefers-reduced-motion: reduce) { .bouton { transition: none; } }
+</style>
+</head>
+<body>
+<div class="haut"><img class="pochette" src="pochette.webp" width="1080" height="1080" alt="PMC accoudé à un muret rouge, entre des tours, sous un ciel bleu" /></div>
+<main>
+  <h1>La ville est belle</h1>
+  <p class="sous">L'EP de PMC, sur ta plateforme</p>
+  <ul>
+    <li><a class="bouton" style="--c:#1db954" data-bouton="spotify" href="https://open.spotify.com/album/5nR4uZiJgNJCIRaRAo6qcX"><i></i>Spotify<span aria-hidden="true">↗</span></a></li>
+    <li><a class="bouton" style="--c:#fa243c" data-bouton="apple-music" href="https://music.apple.com/fr/album/la-ville-est-belle-ep/6795042969"><i></i>Apple Music<span aria-hidden="true">↗</span></a></li>
+    <li><a class="bouton" style="--c:#a238ff" data-bouton="deezer" href="https://www.deezer.com/album/1039050902"><i></i>Deezer<span aria-hidden="true">↗</span></a></li>
+    <li><a class="bouton" style="--c:#ff0033" data-bouton="youtube-music" href="https://music.youtube.com/playlist?list=OLAK5uy_lRwuoRCrfJSQCxEMH_GwNJCyITGAhdfNE"><i></i>YouTube Music<span aria-hidden="true">↗</span></a></li>
+    <li><a class="bouton" style="--c:#000" data-bouton="tidal" href="https://tidal.com/album/546720750"><i></i>TIDAL<span aria-hidden="true">↗</span></a></li>
+  </ul>
+  <a class="jeu" data-bouton="jeu" href="../jai-un-pote/?src=liens"><div><p>Le jeu</p><h2>J'ai un pote</h2></div><b>Jouer</b></a>
+  <footer>
+    <nav><a data-bouton="instagram" href="https://www.instagram.com/pmc.mp3/">Instagram</a><a href="../mentions-legales/">Mentions légales</a></nav>
+    <p>Cette page compte les visites et les clics, sans cookie et sans savoir qui tu es.</p>
+  </footer>
+</main>
+<script src="suivi.js"></script>
+</body>
+</html>
