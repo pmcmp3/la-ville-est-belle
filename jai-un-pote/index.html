@@ -785,8 +785,10 @@
     @keyframes expl-envol { from { transform: translateX(-3px) rotate(-6deg); } to { transform: translateX(5px) rotate(6deg); } }
     @keyframes expl-roule { from { transform: translateX(150px); } to { transform: none; } }
     .expl-texte b { font-weight: 700; }
+    #expl-inviter { width: 100%; margin: 2px 0 6px; }
+    #explication.invite #expl-barre { display: none; }
   </style>
-  <script type="module" crossorigin src="./assets/index-8tOhMHFz.js"></script>
+  <script type="module" crossorigin src="./assets/index-BYYXh-r2.js"></script>
 </head>
 <body>
   <!-- Écran de chargement (3 octobre 2026 : « le logo de la ville est belle
@@ -842,7 +844,7 @@
           <div id="ligue-bloc">
             <div id="ligue-sans">
               <p id="ligue-intro">Le premier gagne un morceau avec PMC.</p>
-              <div class="champ-row" id="ligue-nom-row"><span class="icon">№</span><input type="text" id="ligue-nom" aria-label="Nom de ta ligue" placeholder="nom de ta ligue" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="28" /></div>
+              <div class="champ-row" id="ligue-nom-row"><span class="icon">⌂</span><input type="text" id="ligue-nom" aria-label="Nom de ta ligue : ton village ou ta ville" placeholder="ton village ou ta ville" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="28" /></div>
               <p id="ligue-nom-apercu"></p>
               <button id="ligue-creer" type="button" class="btn btn-primary">Créer ma ligue</button>
               <p class="lp-sep"><span>ou</span></p>
@@ -910,7 +912,7 @@
           </div>
           <!-- Pas d'Insta au premier départ : on le demande ici, après la course. -->
           <form id="end-insta" class="hidden" novalidate>
-            <p id="end-insta-texte">Ta ligue peut gagner le concours : laisse ton Insta, qu'on te prévienne.</p>
+            <p id="end-insta-texte">Voilà ton score&nbsp;! Ton Insta, pour les résultats&nbsp;:</p>
             <div id="end-insta-row">
               <input type="text" id="end-insta-input" aria-label="Ton compte Instagram" placeholder="ton Instagram" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" enterkeyhint="send" />
               <button id="end-insta-ok" class="btn btn-secondary btn-petit" type="submit">OK</button>
@@ -940,7 +942,6 @@
               </span></span></button>
             <div id="end-links">
               <a id="end-cta" class="link-minimal" href="#" role="button">Écouter le morceau</a>
-              <button id="end-menu" class="link-minimal" type="button">Menu</button>
               <a id="credit-insta" class="link-minimal" href="#" target="_blank" rel="noopener noreferrer">@pmc.mp3</a>
             </div>
           </div>
@@ -969,7 +970,7 @@
       <div class="expl-etape" data-e="son">
         <p class="expl-titre">Monte le son&nbsp;!</p>
         <div id="expl-son"><svg class="hp" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M6 18h10l13-10v32L16 30H6z" fill="#0d0d10" stroke="#0d0d10" stroke-width="2" stroke-linejoin="round"/></svg><span class="onde o1"></span><span class="onde o2"></span><span class="onde o3"></span></div>
-        <p class="expl-texte"><b>Les klaxons t'annoncent les voitures.</b> Écoute-les, ils arrivent avant elles.</p>
+        <p class="expl-texte"><b>Les klaxons annoncent les voitures.</b></p>
       </div>
       <!-- Les trois sauts : le tap va de soi, l'appui maintenu et le re-tap en
            l'air non — des joueurs ne les découvraient jamais. -->
@@ -980,10 +981,9 @@
           <li><svg viewBox="0 0 64 40"><path class="sol" d="M0 37h64"/><path class="arc" d="M8 34Q26 -14 46 34"/><path class="tenu" d="M6 34h10"/></svg><span><b>Reste appuyé</b>grand saut</span></li>
           <li><svg viewBox="0 0 64 40"><path class="sol" d="M0 37h64"/><path class="arc" d="M6 34Q14 16 22 22Q38 -14 60 34"/><circle class="doigt" cx="6" cy="34" r="4"/><circle class="doigt" cx="22" cy="22" r="4"/></svg><span><b>Re-tape en l'air</b>double saut</span></li>
         </ul>
-        <p class="expl-texte">Tape, tiens, re-tape&nbsp;: c'est tout.</p>
       </div>
       <div class="expl-etape" data-e="potes">
-        <p class="expl-titre">Joue avec tes potes</p>
+        <p class="expl-titre">Pour un meilleur score</p>
         <!-- Refaite le 15 novembre 2026 : des joueurs pensaient que plus il y a
              de cyclistes DANS la course, plus on marque. Le vrai principe, c'est
              l'INVITATION : un vrai pote rejoint ta ligue → +10 % sur ton score.
@@ -993,7 +993,8 @@
           <div id="expl-score"><b id="expl-score-val">1 000</b><small>pts</small><span id="expl-gain"></span></div>
           <ul id="expl-fil"></ul>
         </div>
-        <p class="expl-texte"><b>Chaque pote invité qui joue&nbsp;: +<span class="pct-pote">10</span>&nbsp;% sur tous tes points.</b> 5&nbsp;potes = +<span class="pct-cinq">50</span>&nbsp;%.</p>
+        <p class="expl-texte"><b>Invite des potes dans ta ligue.</b> Plus ils sont nombreux à jouer, plus ton score grimpe&nbsp;: +<span class="pct-pote">10</span>&nbsp;% par pote.</p>
+        <button id="expl-inviter" class="btn btn-primary" type="button">Inviter des potes</button>
       </div>
       <div id="expl-barre"><i></i></div>
     </div>
