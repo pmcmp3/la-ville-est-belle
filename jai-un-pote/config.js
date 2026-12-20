@@ -138,7 +138,7 @@ window.CONFIG = {
   // ⚠️ La DATE qui fait foi est celle de la table `concours` de la base
   // (supabase/CONCOURS-A-COLLER.sql) : le jeu la lit au chargement. Celle-ci
   // n'est que le repli quand la base ne répond pas. Les deux doivent coïncider.
-  concoursFin: "2026-12-31T12:00:00+01:00",
+  concoursFin: "2027-01-03T18:00:00+01:00", // concours de Noël : remis à zéro le 20 déc. 2026 (supabase/REMISE-A-ZERO-NOEL.sql)
   concoursLot: "un morceau avec PMC et ses potes",
   // Commission : +10 % du record de chaque pote de ta ligue au classement général.
   // Le taux qui fait foi est celui de la table `concours` (la base fait le calcul) ;
