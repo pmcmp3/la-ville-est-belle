@@ -288,6 +288,16 @@
 
     /* --- Bêta fermée (16 septembre 2026) ---------------------------------- */
     body.beta .beta-off { display: none !important; }
+    /* Premier départ : le pseudo seul, l'Insta est demandé après la course. */
+    #onboarding.rapide .rapide-off { display: none !important; }
+    #end-insta { width: 100%; margin: 0 0 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    #end-insta.hidden { display: none; }
+    #end-insta-texte { margin: 0; font: 500 var(--t-s)/1.4 var(--police); color: rgba(0,0,0,0.72); text-align: center; text-wrap: balance; }
+    #end-insta-row { display: flex; gap: 8px; width: 100%; max-width: 280px; }
+    #end-insta-input { flex: 1; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 1.5px solid rgba(13,13,16,0.3); border-radius: var(--rayon); background: var(--blanc); font: 500 var(--t-saisie) var(--police); color: var(--noir); -webkit-appearance: none; -webkit-user-select: text; user-select: text; }
+    #end-insta-input:focus { outline: none; border-color: var(--noir); }
+    #end-insta-input::placeholder { color: rgba(13,13,16,0.55); }
+    #end-screen #end-insta-ok { flex: none; width: auto; min-width: 56px; min-height: 44px; margin: 0; padding: 0 14px; }
     #beta-tag { margin: 0 0 26px; padding: 5px 10px; background: var(--rouge); color: var(--blanc); border-radius: 2px; transform: rotate(-1.5deg); font: 700 var(--t-xs) var(--police); letter-spacing: var(--ls-l); text-transform: uppercase; }
     #end-retour { margin-top: 2px; }
     #retour-sheet { position: fixed; inset: 0; z-index: 49; display: flex; align-items: center; justify-content: center; padding: 24px; visibility: hidden; transition: visibility 0s linear 0.25s; }
@@ -776,7 +786,7 @@
     @keyframes expl-roule { from { transform: translateX(150px); } to { transform: none; } }
     .expl-texte b { font-weight: 700; }
   </style>
-  <script type="module" crossorigin src="./assets/index-DN_VFqQu.js"></script>
+  <script type="module" crossorigin src="./assets/index-337RgRUU.js"></script>
 </head>
 <body>
   <!-- Écran de chargement (3 octobre 2026 : « le logo de la ville est belle
@@ -810,9 +820,9 @@
             <span class="icon">@</span>
             <input type="text" id="pseudo-input" aria-label="Ton pseudo" placeholder="ton pseudo" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" />
           </div>
-          <div class="champ-row beta-off"><span class="icon">IG</span><input type="text" id="insta-input" aria-label="Ton compte Instagram" placeholder="ton Instagram" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" /></div>
-          <div class="champ-row beta-off"><span class="icon">⌂</span><input type="text" id="ville-input" aria-label="Ton village ou ta ville, facultatif" placeholder="ton village (facultatif)" autocomplete="off" spellcheck="false" maxlength="24" /></div>
-          <details id="plus-contact" class="beta-off">
+          <div class="champ-row beta-off rapide-off"><span class="icon">IG</span><input type="text" id="insta-input" aria-label="Ton compte Instagram" placeholder="ton Instagram" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" /></div>
+          <div class="champ-row beta-off rapide-off"><span class="icon">⌂</span><input type="text" id="ville-input" aria-label="Ton village ou ta ville, facultatif" placeholder="ton village (facultatif)" autocomplete="off" spellcheck="false" maxlength="24" /></div>
+          <details id="plus-contact" class="beta-off rapide-off">
             <summary>＋ Email, règlement</summary>
             <div class="champ-row"><span class="icon">@</span><input type="email" id="email-input" aria-label="Ton email, facultatif" placeholder="ton email (facultatif)" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="80" /></div>
             <label id="newsletter-row"><input type="checkbox" id="newsletter-input" /><span>Préviens-moi des sorties de PMC par email</span></label>
@@ -898,6 +908,14 @@
             <p id="end-sub"></p>
             <p id="end-max" class="hidden"></p>
           </div>
+          <!-- Pas d'Insta au premier départ : on le demande ici, après la course. -->
+          <form id="end-insta" class="hidden" novalidate>
+            <p id="end-insta-texte">Ta ligue peut gagner le concours : laisse ton Insta, qu'on te prévienne.</p>
+            <div id="end-insta-row">
+              <input type="text" id="end-insta-input" aria-label="Ton compte Instagram" placeholder="ton Instagram" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" enterkeyhint="send" />
+              <button id="end-insta-ok" class="btn btn-secondary btn-petit" type="submit">OK</button>
+            </div>
+          </form>
           <div id="end-concours" class="hidden">
             <ol id="end-top" class="rangs"></ol>
             <button id="end-concours-voir" type="button" class="link-minimal">Classement →</button>
