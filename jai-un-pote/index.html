@@ -288,16 +288,16 @@
 
     /* --- Bêta fermée (16 septembre 2026) ---------------------------------- */
     body.beta .beta-off { display: none !important; }
-    /* Premier départ : le pseudo seul, l'Insta est demandé après la course. */
+    /* Premier départ : aucun champ, le pseudo et l'Insta sont demandés après la course. */
     #onboarding.rapide .rapide-off { display: none !important; }
-    #end-insta { width: 100%; margin: 0 0 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    #end-insta.hidden { display: none; }
-    #end-insta-texte { margin: 0; font: 500 var(--t-s)/1.4 var(--police); color: rgba(0,0,0,0.72); text-align: center; text-wrap: balance; }
-    #end-insta-row { display: flex; gap: 8px; width: 100%; max-width: 280px; }
-    #end-insta-input { flex: 1; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 1.5px solid rgba(13,13,16,0.3); border-radius: var(--rayon); background: var(--blanc); font: 500 var(--t-saisie) var(--police); color: var(--noir); -webkit-appearance: none; -webkit-user-select: text; user-select: text; }
-    #end-insta-input:focus { outline: none; border-color: var(--noir); }
-    #end-insta-input::placeholder { color: rgba(13,13,16,0.55); }
-    #end-screen #end-insta-ok { flex: none; width: auto; min-width: 56px; min-height: 44px; margin: 0; padding: 0 14px; }
+    .fin-form { width: 100%; margin: 0 0 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .fin-form.hidden { display: none; }
+    .fin-form-texte { margin: 0; font: 500 var(--t-s)/1.4 var(--police); color: rgba(0,0,0,0.72); text-align: center; text-wrap: balance; }
+    .fin-form-row { display: flex; gap: 8px; width: 100%; max-width: 280px; }
+    .fin-form-input { flex: 1; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 1.5px solid rgba(13,13,16,0.3); border-radius: var(--rayon); background: var(--blanc); font: 500 var(--t-saisie) var(--police); color: var(--noir); -webkit-appearance: none; -webkit-user-select: text; user-select: text; }
+    .fin-form-input:focus { outline: none; border-color: var(--noir); }
+    .fin-form-input::placeholder { color: rgba(13,13,16,0.55); }
+    #end-screen .fin-form .fin-form-ok { flex: none; width: auto; min-width: 56px; min-height: 44px; margin: 0; padding: 0 14px; }
     #beta-tag { margin: 0 0 26px; padding: 5px 10px; background: var(--rouge); color: var(--blanc); border-radius: 2px; transform: rotate(-1.5deg); font: 700 var(--t-xs) var(--police); letter-spacing: var(--ls-l); text-transform: uppercase; }
     #end-retour { margin-top: 2px; }
     #retour-sheet { position: fixed; inset: 0; z-index: 49; display: flex; align-items: center; justify-content: center; padding: 24px; visibility: hidden; transition: visibility 0s linear 0.25s; }
@@ -788,7 +788,7 @@
     #expl-inviter { width: 100%; margin: 2px 0 6px; }
     #explication.invite #expl-barre { display: none; }
   </style>
-  <script type="module" crossorigin src="./assets/index-BYYXh-r2.js"></script>
+  <script type="module" crossorigin src="./assets/index-CtDKVRbq.js"></script>
 </head>
 <body>
   <!-- Écran de chargement (3 octobre 2026 : « le logo de la ville est belle
@@ -816,9 +816,9 @@
       <!-- Menu en TROIS ÉTAPES (7 septembre 2026, ordre demandé : inscription →
            ma ligue → mon cycliste). Un habitué arrive directement à l'étape 3. -->
       <div class="panel step" data-step="1">
-        <div class="panel-header"><p class="step-eyebrow">Qui es-tu ?</p></div>
+        <div class="panel-header"><p class="step-eyebrow" id="step1-titre">Qui es-tu ?</p></div>
         <div class="panel-body">
-          <div id="pseudo-row">
+          <div id="pseudo-row" class="rapide-off">
             <span class="icon">@</span>
             <input type="text" id="pseudo-input" aria-label="Ton pseudo" placeholder="ton pseudo" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" />
           </div>
@@ -910,12 +910,19 @@
             <p id="end-sub"></p>
             <p id="end-max" class="hidden"></p>
           </div>
-          <!-- Pas d'Insta au premier départ : on le demande ici, après la course. -->
-          <form id="end-insta" class="hidden" novalidate>
-            <p id="end-insta-texte">Voilà ton score&nbsp;! Ton Insta, pour les résultats&nbsp;:</p>
-            <div id="end-insta-row">
-              <input type="text" id="end-insta-input" aria-label="Ton compte Instagram" placeholder="ton Instagram" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" enterkeyhint="send" />
-              <button id="end-insta-ok" class="btn btn-secondary btn-petit" type="submit">OK</button>
+          <!-- Rien n'est demandé au premier départ : le pseudo, puis l'Insta, ici, après la course. -->
+          <form id="end-pseudo" class="fin-form hidden" novalidate>
+            <p class="fin-form-texte">Ton pseudo, pour entrer au classement&nbsp;:</p>
+            <div class="fin-form-row">
+              <input type="text" id="end-pseudo-input" class="fin-form-input" aria-label="Ton pseudo" placeholder="ton pseudo" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" enterkeyhint="send" />
+              <button id="end-pseudo-ok" class="btn btn-secondary btn-petit fin-form-ok" type="submit">OK</button>
+            </div>
+          </form>
+          <form id="end-insta" class="fin-form hidden" novalidate>
+            <p class="fin-form-texte">Voilà ton score&nbsp;! Ton Insta, pour les résultats&nbsp;:</p>
+            <div class="fin-form-row">
+              <input type="text" id="end-insta-input" class="fin-form-input" aria-label="Ton compte Instagram" placeholder="ton Instagram" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" enterkeyhint="send" />
+              <button id="end-insta-ok" class="btn btn-secondary btn-petit fin-form-ok" type="submit">OK</button>
             </div>
           </form>
           <div id="end-concours" class="hidden">
@@ -940,6 +947,14 @@
                 <svg viewBox="0 0 24 24" width="13" height="13" focusable="false"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-4 3.5V16H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
                 <svg viewBox="0 0 24 24" width="13" height="13" focusable="false"><path d="M12 4c2.4 0 3.9 1.9 3.8 4.4l-.1 1.7c.4.2.9.3 1.4.2.4-.1.8.2.7.6-.1.5-.7.9-1.3 1.2.1.5.6.9 1.4 1.1.4.1.5.6.2.9-.3.3-.9.5-1.4.7-.1.3-.1.6-.3.9-.2.4-.7.4-1.2.3-.5-.1-1-.1-1.5.2-.5.4-1.1 1-1.7 1-.6 0-1.2-.6-1.7-1-.5-.3-1-.3-1.5-.2-.5.1-1 .1-1.2-.3-.2-.3-.2-.6-.3-.9-.5-.2-1.1-.4-1.4-.7-.3-.3-.2-.8.2-.9.8-.2 1.3-.6 1.4-1.1-.6-.3-1.2-.7-1.3-1.2-.1-.4.3-.7.7-.6.5.1 1-.1 1.4-.2l-.1-1.7C8.1 5.9 9.6 4 12 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
               </span></span></button>
+            <!-- Sans ligue : le bouton ci-dessus dit « Créer ma ligue » et ouvre ce champ à sa place. -->
+            <form id="end-creer" class="fin-form hidden" novalidate>
+              <p id="end-creer-texte" class="fin-form-texte" aria-live="polite"></p>
+              <div id="end-creer-row" class="fin-form-row">
+                <input type="text" id="end-creer-input" class="fin-form-input" aria-label="Nom de ta ligue" placeholder="nom de ta ligue" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="20" enterkeyhint="done">
+                <button id="end-creer-ok" class="btn btn-secondary btn-petit fin-form-ok" type="submit">Créer</button>
+              </div>
+            </form>
             <div id="end-links">
               <a id="end-cta" class="link-minimal" href="#" role="button">Écouter le morceau</a>
               <a id="credit-insta" class="link-minimal" href="#" target="_blank" rel="noopener noreferrer">@pmc.mp3</a>
