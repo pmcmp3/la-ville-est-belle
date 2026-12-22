@@ -3,136 +3,361 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Suivi J'ai un pote</title>
-<meta name="robots" content="noindex">
-<!-- Tableau de bord du suivi : lit les VUES agrégées de supabase/tableau-de-bord.sql
-     (jamais les événements bruts, jamais un pseudo) avec la clé anon de config.js.
-     ?exemple : la mise en page avec des chiffres INVENTÉS, signalés comme tels. -->
+<title>J'ai un pote, tableau de bord</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.png">
+<!-- Tableau de bord de l'artiste : ce qui se passe dans le jeu, et des images
+     story prêtes à publier. Page publique mais non référencée : elle ne lit que
+     ce que la clé publique de config.js peut lire (la fonction de comptes
+     tb_pote, les classements du concours, les scores), jamais un Insta, un
+     email ni l'identifiant d'un appareil. Elle n'écrit rien dans la base. -->
 <script src="config.js"></script>
 <style>
-  :root { --fond: #f6f3ec; --carte: #ffffff; --encre: #0d0d10; --doux: #6b6a66; --trait: #e3ded3; --rouge: #e13e26; --jaune: #ffcf2e; --barre: #0d0d10; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fond: #121214; --carte: #1c1c20; --encre: #f2efe8; --doux: #a19e97; --trait: #2c2c31; --barre: #f2efe8; } }
-  :root[data-theme="dark"] { --fond: #121214; --carte: #1c1c20; --encre: #f2efe8; --doux: #a19e97; --trait: #2c2c31; --barre: #f2efe8; }
+  @font-face { font-family: "Source Serif 2"; src: url("fonts/SourceSerif2-Black.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+  :root { color-scheme: light; --rouge: #d93820; --noir: #0d0d10; --gris: #5b5a57; --jaune: #ffcf2e; --fond: #f6f3ec; --filet: #dfdad0; --rayon: 4px; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--fond); color: var(--encre); font: 15px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
-  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
-  h2 { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--doux); margin: 0 0 12px; }
-  .sous { color: var(--doux); margin: 0 0 22px; }
-  .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; padding: 18px; margin-bottom: 16px; }
-  .alerte { border-color: var(--rouge); }
-  .exemple { background: var(--jaune); color: #0d0d10; font-weight: 700; padding: 8px 12px; border-radius: 4px; margin-bottom: 16px; }
-  .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-  .chiffre b { display: block; font-size: 28px; line-height: 1.1; }
-  .chiffre span { color: var(--doux); font-size: 13px; }
-  .ligne { display: grid; grid-template-columns: minmax(120px, 230px) 1fr 70px; gap: 10px; align-items: center; margin: 6px 0; font-size: 14px; }
-  .ligne .b { height: 14px; background: var(--trait); border-radius: 2px; overflow: hidden; }
-  .ligne .b i { display: block; height: 100%; background: var(--barre); }
-  .ligne .n { text-align: right; font-variant-numeric: tabular-nums; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--trait); }
-  th { color: var(--doux); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
-  td.n, th.n { text-align: right; }
-  .tableau { overflow-x: auto; }
-  code { font-size: 13px; }
-  ul.evts { margin: 0; padding-left: 18px; }
-  ul.evts li { margin: 3px 0; }
-  @media (max-width: 520px) { .ligne { grid-template-columns: 1fr 60px; } .ligne .b { grid-column: 1 / -1; grid-row: 2; } }
+  body { margin: 0; background: var(--fond); color: var(--noir); font: 500 15px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1, .gros { font-family: "Source Serif 2", Georgia, serif; font-weight: 900; line-height: 1; }
+  h1 { font-size: 34px; margin: 0; }
+  h2 { font-size: 18px; margin: 40px 0 12px; }
+  h3 { font-size: 15px; margin: 0 0 14px; }
+  p { margin: 0; }
+  .note { color: var(--gris); font-size: 13px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+  header .note { margin-top: 8px; }
+  button { font: 700 14px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--noir); border-radius: var(--rayon); background: #fff; color: var(--noir); cursor: pointer; }
+  button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
+  button.plein { background: var(--rouge); color: #fff; }
+  .choix { display: flex; }
+  .choix button { border-right-width: 0; border-radius: 0; padding: 0 12px; }
+  .choix button:first-child { border-radius: var(--rayon) 0 0 var(--rayon); }
+  .choix button:last-child { border-right-width: 1.5px; border-radius: 0 var(--rayon) var(--rayon) 0; }
+  .choix button[aria-pressed="true"] { background: var(--noir); color: #fff; }
+  .erreur { background: #fff; border: 1.5px solid var(--rouge); border-radius: var(--rayon); padding: 12px 14px; margin-top: 16px; }
+  .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 24px; background: #fff; border: 1.5px solid var(--noir); border-radius: var(--rayon); }
+  .chiffres > div { padding: 18px 16px; border-left: 1px solid var(--filet); }
+  .chiffres > div:first-child { border-left: 0; }
+  .chiffres .gros { font-size: 42px; margin-bottom: 6px; }
+  .faits { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .fait, .bloc { background: #fff; border: 1.5px solid var(--noir); border-radius: var(--rayon); padding: 16px; min-width: 0; }
+  .fait { display: flex; flex-direction: column; gap: 8px; }
+  .fait .gros { font-size: 32px; overflow-wrap: anywhere; }
+  .fait .actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+  .grille { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .large { grid-column: 1 / -1; }
+  ol.rangs { list-style: none; margin: 0; padding: 0; }
+  .rangs li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--filet); }
+  .rangs li:first-child { border-top: 0; }
+  .rangs li.course { grid-template-columns: minmax(0, 1fr) auto; }
+  .rangs b, .rangs .note { overflow-wrap: anywhere; }
+  .rangs .pts { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+  .tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tete h3 { margin: 0; }
+  .barres { display: grid; gap: 12px; }
+  .barre .ligne { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+  .barre .ligne b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .barre i { display: block; height: 10px; min-width: 2px; background: var(--rouge); border-radius: 0 4px 4px 0; }
+  .colonnes { display: flex; align-items: flex-end; gap: 2px; height: 170px; border-bottom: 1px solid var(--noir); }
+  .colonnes > div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+  .colonnes i { display: block; width: 100%; max-width: 40px; background: var(--rouge); border-radius: 4px 4px 0 0; }
+  .colonnes > div:hover i, .colonnes > div:focus i { background: var(--noir); }
+  .colonnes span { font-size: 12px; font-weight: 700; margin-bottom: 4px; white-space: nowrap; }
+  .axe { display: flex; justify-content: space-between; margin-top: 6px; }
+  svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  svg text { font: 500 12px "Helvetica Neue", Helvetica, Arial, sans-serif; fill: var(--gris); }
+  #bulle { position: fixed; z-index: 5; pointer-events: none; background: var(--noir); color: #fff; padding: 7px 10px; border-radius: var(--rayon); font-size: 13px; transform: translate(-50%, -100%); max-width: 220px; }
+  #bulle[hidden] { display: none; }
+  details { margin-top: 12px; } summary { cursor: pointer; color: var(--gris); font-size: 13px; padding: 6px 0; }
+  .defile { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 6px 8px; border-top: 1px solid var(--filet); } th:first-child, td:first-child { text-align: left; }
+  dialog { border: 1.5px solid var(--noir); border-radius: var(--rayon); padding: 16px; width: min(380px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); background: #fff; color: var(--noir); }
+  dialog::backdrop { background: rgba(13,13,16,.7); }
+  dialog img { display: block; margin: 0 auto 12px; height: min(58dvh, 560px); max-width: 100%; object-fit: contain; }
+  dialog .actions { display: grid; gap: 8px; margin-top: 12px; }
+  @media (max-width: 720px) {
+    .grille { grid-template-columns: 1fr; }
+    .chiffres { grid-template-columns: 1fr 1fr; }
+    .chiffres > div:nth-child(3) { border-left: 0; }
+    .chiffres > div:nth-child(n+3) { border-top: 1px solid var(--filet); }
+    .faits { display: flex; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -16px; padding: 0 16px 8px; scroll-padding: 16px; }
+    .fait { flex: 0 0 82%; scroll-snap-align: start; }
+    #periodes { width: 100%; } #periodes button { flex: 1; padding: 0 4px; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>Suivi · J'ai un pote</h1>
-  <p class="sous" id="etat">Chargement…</p>
+  <header>
+    <div><h1>J'ai un pote</h1><p class="note" id="etat" role="status">Chargement des chiffres…</p></div>
+    <div class="choix" id="periodes" role="group" aria-label="Période"></div>
+  </header>
+  <div id="erreur" class="erreur" role="alert" hidden></div>
   <div id="contenu"></div>
-
-  <section class="carte">
-    <h2>Ce que le jeu envoie</h2>
-    <p class="sous" style="margin-bottom:10px">Chaque événement porte la visite (un chargement de page) et un identifiant anonyme du joueur. Aucun chiffre ici ne montre un pseudo.</p>
-    <ul class="evts">
-      <li><code>arrivee</code>, <code>chargement_fini</code> (secondes de chargement) — on ouvre le jeu</li>
-      <li><code>menu_etape</code> (pseudo, ligue, cycliste), <code>inscription</code> — le menu</li>
-      <li><code>course_debut</code> (chaque course, rejouer compris), <code>premiere_course</code>, <code>pause</code></li>
-      <li><code>mort</code> (seconde, score), <code>mort_choix</code> (continuer, rejouer, voir le score), <code>course_finie</code> (seconde, score, potes)</li>
-      <li><code>porte_vue</code>, <code>clic_album</code> (plateforme), <code>clic_suivre</code>, <code>ecouter_album</code>, <code>continuer</code>, <code>rejouer</code> — l'album</li>
-      <li><code>fin_vue</code> (écran de fin), <code>partage_ouvert</code> et <code>invitation_envoyee</code> (d'où : fin, menu, ligue…), <code>invitation_ouverte</code>, <code>invitation_acceptee</code></li>
-      <li><code>cachee</code> / <code>revenue</code> — la page quittée ou retrouvée, avec l'endroit (chargement, menu, course, mort, fin…) et la seconde de course</li>
-      <li><code>clic</code> — chaque bouton touché (bouton, écran, seconde de course), sans pseudo ; se lit dans PMC Publisher, écran Jeu</li>
-      <li><code>retour_beta</code> — un retour de testeur</li>
-    </ul>
-  </section>
 </main>
+<div id="bulle" hidden></div>
+<dialog id="story" aria-label="Image pour ta story">
+  <img id="story-img" alt="">
+  <p class="note">Sur iPhone, touche Partager puis Enregistrer l'image. Le bas reste libre pour ton sticker lien.</p>
+  <div class="actions"><button class="plein" id="story-partager">Partager</button><button id="story-enregistrer">Télécharger</button><button id="story-fermer">Fermer</button></div>
+</dialog>
 <script>
-(function () {
-  const C = window.CONFIG || {};
-  const exemple = new URLSearchParams(location.search).has("exemple");
-  const $ = (id) => document.getElementById(id);
-  const contenu = $("contenu");
-  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const nb = (x) => (x == null ? "—" : Number(x).toLocaleString("fr-FR"));
-  const pct = (a, b) => (b ? `${Math.round((100 * a) / b)} %` : "—");
+(() => {
+  const C = window.CONFIG, $ = (id) => document.getElementById(id);
+  const nb = (n) => Number(n || 0).toLocaleString("fr-FR").replace(/\s/g, "\u00a0");
+  const pl = (n, un, des) => (n > 1 ? des : un);
+  const ech = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const jourParis = (d) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(d);
+  const dire = (jour, o = { day: "numeric", month: "long" }) => new Date(`${jour}T12:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", ...o });
+  const decale = (jour, n) => new Date(Date.parse(`${jour}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const minutes = (s) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${String(s % 60).padStart(2, "0")}` : ""}`);
 
-  const EXEMPLE = {
-    tb_jours: [{ jour: "2026-10-12", visites: 412, joueurs: 330, courses: 690, arrivees: 120, morts: 540, clics_album: 61, invitations: 44 }, { jour: "2026-10-11", visites: 280, joueurs: 231, courses: 455, arrivees: 70, morts: 372, clics_album: 38, invitations: 25 }],
-    tb_entonnoir: [[1, "Arrivés sur la page", 1000], [2, "Chargement terminé", 870], [3, "Pseudo écrit", 610], [4, "Première course lancée", 560], [5, "Course terminée (mort ou fin)", 480], [6, "Ligne d'arrivée franchie", 140], [7, "Deuxième course", 300], [8, "Clic sur l'album", 120], [9, "Invitation envoyée", 70]].map(([ordre, etape, joueurs]) => ({ ordre, etape, joueurs })),
-    tb_departs: [["course", 220], ["mort", 160], ["fin", 140], ["menu-pseudo", 90], ["chargement", 60], ["menu-cycliste", 30]].map(([ou, visites]) => ({ ou, visites })),
-    tb_durees: [{ moment: "mort", n: 912, moyenne_s: 78.4, mediane_s: 71 }, { moment: "arrivée", n: 190, moyenne_s: 162, mediane_s: 162 }, { moment: "quitte en pleine course", n: 220, moyenne_s: 41.2, mediane_s: 33 }],
-    tb_conversion: [{ type: "mort_choix", detail: "continuer", n: 410, joueurs: 300 }, { type: "mort_choix", detail: "rejouer", n: 220, joueurs: 170 }, { type: "mort_choix", detail: "score", n: 90, joueurs: 80 }, { type: "porte_vue", detail: "presave", n: 380, joueurs: 290 }, { type: "clic_album", detail: "spotify", n: 95, joueurs: 90 }, { type: "clic_album", detail: "deezer", n: 20, joueurs: 20 }],
-    tb_fin_invitations: [{ visites_fin: 300, ouvrent_le_partage: 64, envoient: 41 }],
-    tb_types: [],
-  };
-
-  async function lire(vue) {
-    if (exemple) return EXEMPLE[vue];
-    const r = await fetch(`${C.apiBase}/${vue}?select=*`, { headers: { apikey: C.apiKey, Authorization: `Bearer ${C.apiKey}` } });
-    if (!r.ok) throw new Error(`${vue} : ${r.status}`);
+  async function lire(chemin) {
+    const r = await fetch(`${C.apiBase}/${chemin}`, { headers: { apikey: C.apiKey, Authorization: `Bearer ${C.apiKey}` }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(`réponse ${r.status}`);
     return r.json();
   }
-  const carte = (titre, html) => `<section class="carte"><h2>${esc(titre)}</h2>${html}</section>`;
-  const barres = (lignes) => {
-    const max = Math.max(1, ...lignes.map((l) => l.n));
-    return lignes.map((l) => `<div class="ligne"><span>${esc(l.label)}</span><span class="b"><i style="width:${(100 * l.n) / max}%"></i></span><span class="n">${nb(l.n)}${l.extra ? ` <small style="color:var(--doux)">${esc(l.extra)}</small>` : ""}</span></div>`).join("");
-  };
-  const NOMS_OU = { chargement: "pendant le chargement", "menu-pseudo": "menu · pseudo", "menu-ligue": "menu · ligue", "menu-cycliste": "menu · cycliste", explication: "explication avant la course", course: "en pleine course", pause: "en pause", mort: "sur la carte « Tombé ! »", fin: "sur l'écran de fin", menu: "menu" };
 
-  async function afficher() {
-    if (!exemple && !(C.apiBase && C.apiKey)) {
-      $("etat").textContent = "Pas encore de données.";
-      contenu.innerHTML = carte("La base n'existe pas encore", `<p>Le jeu enregistre déjà tous les événements ci-dessous, mais il ne les envoie nulle part tant que la base Supabase v2 n'est pas créée (<code>apiBase</code> vide dans <code>config.js</code>).</p><p>Pour brancher : créer le projet Supabase, exécuter <code>supabase/schema-v2.sql</code> puis <code>supabase/tableau-de-bord.sql</code>, remplir <code>apiBase</code> et <code>apiKey</code> dans <code>config.js</code>, remettre en ligne. Cette page se remplit alors toute seule.</p><p><a href="?exemple">Voir la mise en page avec des chiffres d'exemple →</a></p>`).replace('class="carte"', 'class="carte alerte"');
-      return;
-    }
+  let concours = null, periode = "concours", vue = "joueurs", D = null, faits = [], tour = 0;
+
+  function bornes() {
+    const auj = jourParis(new Date());
+    if (periode === "jour") return { depuis: auj, mots: "aujourd'hui" };
+    if (periode === "semaine") return { depuis: decale(auj, -6), mots: "en 7 jours" };
+    if (periode === "tout") return { depuis: null, mots: "depuis le lancement" };
+    const d = jourParis(new Date(concours.debut));
+    return { depuis: d, mots: `depuis le ${dire(d)}` };
+  }
+
+  async function charger() {
+    const moi = ++tour;
     try {
-      const [jours, ent, dep, dur, conv, fin] = await Promise.all(["tb_jours", "tb_entonnoir", "tb_departs", "tb_durees", "tb_conversion", "tb_fin_invitations"].map(lire));
-      $("etat").textContent = exemple ? "" : `Mis à jour ${new Date().toLocaleString("fr-FR")}`;
-      let html = exemple ? `<div class="exemple">CHIFFRES D'EXEMPLE, INVENTÉS : seulement pour voir la mise en page.</div>` : "";
-      const tot = jours.reduce((a, j) => ({ visites: a.visites + j.visites, courses: a.courses + j.courses, clics: a.clics + j.clics_album, inv: a.inv + j.invitations }), { visites: 0, courses: 0, clics: 0, inv: 0 });
-      const mort = dur.find((d) => d.moment === "mort"), arr = dur.find((d) => d.moment === "arrivée");
-      const continuer = conv.filter((c) => c.type === "mort_choix").reduce((a, c) => ({ ...a, [c.detail]: c.n }), {});
-      const totChoix = Object.values(continuer).reduce((a, b) => a + b, 0);
-      const f = fin[0] || { visites_fin: 0, ouvrent_le_partage: 0, envoient: 0 };
-      html += carte("En bref", `<div class="chiffres">
-        <div class="chiffre"><b>${nb(tot.visites)}</b><span>visites</span></div>
-        <div class="chiffre"><b>${nb(tot.courses)}</b><span>courses lancées</span></div>
-        <div class="chiffre"><b>${mort ? `${nb(mort.mediane_s)} s` : "—"}</b><span>durée médiane d'une course (jusqu'à la mort)</span></div>
-        <div class="chiffre"><b>${pct(continuer.continuer || 0, totChoix)}</b><span>cliquent « Continuer » quand ils tombent</span></div>
-        <div class="chiffre"><b>${nb(tot.clics)}</b><span>clics sur l'album</span></div>
-        <div class="chiffre"><b>${pct(f.envoient, f.visites_fin)}</b><span>invitent un pote depuis l'écran de fin</span></div>
-      </div>`);
-      const e0 = ent.sort((a, b) => a.ordre - b.ordre), base = e0.length ? e0[0].joueurs : 0;
-      html += carte("Le parcours des joueurs (joueurs différents)", barres(e0.map((e) => ({ label: e.etape, n: e.joueurs, extra: pct(e.joueurs, base) }))));
-      html += carte("Où les gens quittent le jeu (dernière action de la visite)", barres(dep.map((d) => ({ label: NOMS_OU[d.ou] || d.ou, n: d.visites }))));
-      html += carte("Durée des courses (secondes de morceau)", `<div class="tableau"><table><tr><th>Fin de la course</th><th class="n">Courses</th><th class="n">Moyenne</th><th class="n">Médiane</th></tr>${dur.map((d) => `<tr><td>${esc(d.moment)}</td><td class="n">${nb(d.n)}</td><td class="n">${nb(d.moyenne_s)} s</td><td class="n">${nb(d.mediane_s)} s</td></tr>`).join("")}</table></div>${arr ? "" : ""}`);
-      html += carte("Quand ils tombent : le choix", barres(["continuer", "rejouer", "score"].map((k) => ({ label: { continuer: "Continuer", rejouer: "Rejouer", score: "Voir mon score" }[k], n: continuer[k] || 0, extra: pct(continuer[k] || 0, totChoix) }))));
-      html += carte("L'album", `<div class="tableau"><table><tr><th>Événement</th><th>Détail</th><th class="n">Fois</th><th class="n">Joueurs</th></tr>${conv.filter((c) => c.type !== "mort_choix").map((c) => `<tr><td>${esc(c.type)}</td><td>${esc(c.detail)}</td><td class="n">${nb(c.n)}</td><td class="n">${nb(c.joueurs)}</td></tr>`).join("")}</table></div>`);
-      html += carte("À la fin du morceau, invitent-ils des potes ?", barres([{ label: "Voient l'écran de fin", n: f.visites_fin }, { label: "Ouvrent le partage", n: f.ouvrent_le_partage, extra: pct(f.ouvrent_le_partage, f.visites_fin) }, { label: "Envoient l'invitation", n: f.envoient, extra: pct(f.envoient, f.visites_fin) }]));
-      html += carte("Par jour", `<div class="tableau"><table><tr><th>Jour</th><th class="n">Visites</th><th class="n">Joueurs</th><th class="n">Courses</th><th class="n">Arrivées</th><th class="n">Morts</th><th class="n">Album</th><th class="n">Invitations</th></tr>${jours.map((j) => `<tr><td>${esc(j.jour)}</td><td class="n">${nb(j.visites)}</td><td class="n">${nb(j.joueurs)}</td><td class="n">${nb(j.courses)}</td><td class="n">${nb(j.arrivees)}</td><td class="n">${nb(j.morts)}</td><td class="n">${nb(j.clics_album)}</td><td class="n">${nb(j.invitations)}</td></tr>`).join("")}</table></div>`);
-      contenu.innerHTML = html;
-    } catch (err) {
-      $("etat").textContent = "Lecture impossible.";
-      contenu.innerHTML = carte("Les vues ne répondent pas", `<p>${esc(err.message)}</p><p>Vérifier que <code>supabase/tableau-de-bord.sql</code> a bien été exécuté.</p>`);
+      if (!concours) concours = (await lire("concours?id=eq.1&select=debut,fin"))[0];
+      const b = bornes();
+      const [t, joueurs, ligues, courses, horsConcours] = await Promise.all([
+        lire(`rpc/tb_pote${b.depuis ? `?p_depuis=${b.depuis}` : ""}`),
+        lire("concours_joueurs?select=pseudo,nom,total,rang&order=rang.asc&limit=10"),
+        lire("concours_ligues?select=code,nom,joueurs,total&order=total.desc,code.asc&limit=10"),
+        lire("ligue_scores?mode=eq.course&select=pseudo,code,metres,created_at&order=created_at.desc&limit=30"),
+        lire("ligues?concours=is.false&select=code"),
+      ]);
+      if (moi !== tour) return; // une autre période a été choisie entre-temps
+      const test = new Set(horsConcours.map((l) => l.code));
+      D = { b, t, joueurs, ligues, courses: courses.filter((c) => !test.has(c.code)).slice(0, 10) };
+      $("erreur").hidden = true;
+      afficher();
+    } catch (e) {
+      if (moi !== tour) return;
+      $("erreur").hidden = false;
+      $("erreur").textContent = `Les chiffres ne se chargent pas (${e.message}). ${D ? "Ceux affichés datent du dernier chargement réussi. " : ""}Nouvel essai dans une minute.`;
+      if (!D) $("etat").textContent = "Aucun chiffre pour l'instant";
     }
   }
-  afficher();
+
+  // Les provenances regroupées en mots simples. On additionne des VISITES : un
+  // joueur venu par deux chemins serait compté deux fois.
+  function provenance(p) {
+    if (p.lien === "ig-dm") return "Tes réponses en DM Instagram";
+    if (p.lien === "ig-bio") return "Ta bio Instagram";
+    if (p.lien === "partage") return "Un lien partagé par un joueur";
+    if (p.lien === "premier-jeu") return "Ton premier jeu";
+    if (p.canal === "invitation") return "Une invitation dans une ligue";
+    if (p.origine === "instagram") return "Instagram, ailleurs";
+    if (p.canal === "direct") return "L'adresse tapée ou un lien privé";
+    if (p.canal === "inconnue") return "Inconnue (avant le 6 décembre)";
+    if (/la-ville-est-belle/.test(p.canal)) return "Ton site";
+    return p.lien || p.canal;
+  }
+
+  // --- Les faits à raconter ----------------------------------------------------
+  // Chaque fait vient des chiffres chargés. Un fait sans matière n'apparaît pas.
+  function construireFaits() {
+    const { t, b, joueurs: j, ligues: l } = D, T = t.totaux, f = [];
+    const fini = concours.fin && new Date(concours.fin) <= new Date();
+    if (j[0]) f.push({ gros: j[0].pseudo, phrase: `${fini ? "gagne le concours" : "est en tête du concours"} avec ${nb(j[0].total)} points` });
+    if (j[1] && !fini) f.push({ gros: `${nb(j[0].total - j[1].total)} points`, phrase: `séparent ${j[1].pseudo} de ${j[0].pseudo}, en tête du concours` });
+    if (l[0]) f.push({ gros: l[0].nom || l[0].code, phrase: `est la première ligue : ${l[0].joueurs} ${pl(l[0].joueurs, "pote", "potes")}, ${nb(l[0].total)} points` });
+    if (T.coureurs) f.push({ gros: nb(T.coureurs), phrase: `${pl(T.coureurs, "personne a", "personnes ont")} pris le vélo ${b.mots}` });
+    if (T.courses) f.push({ gros: nb(T.courses), phrase: `${pl(T.courses, "course lancée", "courses lancées")} ${b.mots}` });
+    // Aire sous la courbe : chaque course encore en cours à t a tenu 5 s de plus.
+    const heures = Math.floor((t.retention_courses || []).slice(1).reduce((s, p) => s + p.n * 5, 0) / 3600);
+    if (heures >= 2) f.push({ gros: `${nb(heures)} heures`, phrase: `à pédaler sur le morceau, tous joueurs réunis, ${b.mots}` });
+    if (T.finies) f.push({ gros: `${nb(T.finies)} fois`, phrase: `quelqu'un est allé au bout du morceau ${b.mots}` });
+    if (T.musique) f.push({ gros: nb(T.musique), phrase: `${pl(T.musique, "clic", "clics")} pour aller écouter ma musique ${b.mots}` });
+    const reste = concours.fin ? Math.round((Date.parse(jourParis(new Date(concours.fin))) - Date.parse(jourParis(new Date()))) / 864e5) : 0;
+    if (concours.fin && !fini) f.push({ gros: reste > 1 ? `${reste} jours` : reste ? "Demain" : "Dernier jour", phrase: `${reste > 1 ? "pour jouer : " : ""}le concours ferme ${new Date(concours.fin).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "numeric" })}` });
+    return f;
+  }
+
+  // --- Les graphiques ------------------------------------------------------------
+  const barres = (lignes, max) => `<div class="barres">${lignes.map((x) => `<div class="barre"><div class="ligne"><span>${ech(x.nom)}</span><b>${nb(x.n)}${x.note ? ` <span class="note">${ech(x.note)}</span>` : ""}</b></div><i style="width:${max ? (100 * x.n) / max : 0}%"></i></div>`).join("")}</div>`;
+  function colonnes(points, titre) {
+    const max = Math.max(1, ...points.map((p) => p.n)), sommet = points.findIndex((p) => p.n === max);
+    return `<div class="colonnes" role="group" aria-label="${ech(titre)}">${points.map((p, i) => `<div tabindex="0" data-bulle="${ech(p.bulle)}" aria-label="${ech(p.bulle)}">${i === sommet || points.length <= 8 ? `<span>${nb(p.n)}</span>` : ""}<i style="height:${(p.n / max) * 84}%"></i></div>`).join("")}</div>`;
+  }
+  const L = { w: 640, h: 230, g: 40, d: 12, haut: 12, bas: 26 };
+  function courbe(pts) {
+    // Un point du dessin = un pixel : le texte garde sa taille sur téléphone.
+    L.w = Math.max(280, $("contenu").clientWidth - 35);
+    const total = pts[0].n, x = (t) => L.g + (t / 170) * (L.w - L.g - L.d), y = (p) => L.haut + (1 - p) * (L.h - L.haut - L.bas);
+    const trace = pts.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)} ${y(p.n / total).toFixed(1)}`).join("");
+    return `<svg id="courbe" viewBox="0 0 ${L.w} ${L.h}" role="img" aria-label="Part des courses encore en course selon le temps de course">
+      ${[0, 0.5, 1].map((p) => `<line x1="${L.g}" x2="${L.w - L.d}" y1="${y(p)}" y2="${y(p)}" stroke="${p ? "#dfdad0" : "#0d0d10"}"/><text x="${L.g - 6}" y="${y(p) + 4}" text-anchor="end">${p * 100} %</text>`).join("")}
+      ${[0, 30, 60, 90, 120, 150].map((t) => `<text x="${x(t)}" y="${L.h - 6}" text-anchor="${t ? "middle" : "start"}">${t ? (t % 60 ? (t < 60 ? "30 s" : `${Math.floor(t / 60)}:30`) : `${t / 60} min`) : "0"}</text>`).join("")}
+      <path d="${trace}" fill="none" stroke="#d93820" stroke-width="2" stroke-linejoin="round"/>
+      <g id="curseur" visibility="hidden"><line y1="${L.haut}" y2="${L.h - L.bas}" stroke="#0d0d10"/><circle r="5" fill="#d93820" stroke="#fff" stroke-width="2"/></g></svg>`;
+  }
+
+  function afficher() {
+    const { t, b, joueurs, ligues, courses } = D, T = t.totaux, auj = jourParis(new Date());
+    $("etat").textContent = `Mis à jour à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}, puis chaque minute`;
+    faits = construireFaits();
+
+    const parJour = new Map(t.jours.map((j) => [j.jour, j])), jours = [];
+    for (let d = b.depuis || t.debut || auj; d <= auj; d = decale(d, 1)) jours.push({ jour: d, joueurs: 0, courses: 0, musique: 0, invitations: 0, ...parJour.get(d) });
+    const heures = Array.from({ length: 24 }, (_, h) => ({ h, n: t.grille.filter((c) => c.heure === h).reduce((s, c) => s + c.n, 0) }));
+    const prov = new Map();
+    for (const p of t.provenances) prov.set(provenance(p), (prov.get(provenance(p)) || 0) + p.visites);
+    const sources = [...prov].map(([nom, n]) => ({ nom, n })).sort((a, z) => z.n - a.n);
+    const noms = { arrivee: "Ouvrent le jeu", chargement: "Voient le menu", course: "Lancent une course", fin: "Tombent ou finissent", rejoue: "Rejouent" };
+    const etapes = t.parcours.map((e) => ({ nom: noms[e.etape] || e.etape, n: e.joueurs, note: T.joueurs ? `${Math.round((100 * e.joueurs) / T.joueurs)} %` : "" }));
+    const tenue = t.retention_courses || [], vide = '<p class="note">Rien encore sur cette période.</p>';
+    const ouvert = [...document.querySelectorAll("details[open]")].map((d) => d.id);
+
+    const glisse = document.querySelector(".faits")?.scrollLeft || 0;
+    $("contenu").innerHTML = `
+      <div class="chiffres">
+        ${[[T.coureurs, `ont joué, sur ${nb(T.joueurs)} venus`], [T.courses, pl(T.courses, "course lancée", "courses lancées")], [T.finies, "fois au bout du morceau"], [T.musique, `${pl(T.musique, "clic", "clics")} pour écouter la musique`]].map(([n, m]) => `<div><p class="gros">${nb(n)}</p><p class="note">${m}</p></div>`).join("")}
+      </div>
+      <h2>À raconter</h2>
+      <div class="faits">${faits.map((f, i) => `<article class="fait"><p class="gros">${ech(f.gros)}</p><p>${ech(f.phrase)}</p><div class="actions"><button class="plein" data-story="${i}">Image story</button><button data-copier="${i}">Copier</button></div></article>`).join("")}</div>
+      <h2>En ce moment</h2>
+      <div class="grille">
+        <section class="bloc"><div class="tete"><h3>Dernières courses</h3></div>
+          ${courses.length ? `<ol class="rangs">${courses.map((c) => `<li class="course"><span><b>${ech(c.pseudo)}</b> <span class="note">${ech(c.code)}</span></span><span class="pts">${nb(c.metres)}<br><span class="note">${ilYA(c.created_at)}</span></span></li>`).join("")}</ol>` : vide}
+          <p class="note">Seules les courses jouées dans une ligue apparaissent ici.</p></section>
+        <section class="bloc"><div class="tete"><h3>Classement du concours</h3><div class="choix" role="group" aria-label="Classement"><button data-vue="joueurs" aria-pressed="${vue === "joueurs"}">Joueurs</button><button data-vue="ligues" aria-pressed="${vue === "ligues"}">Ligues</button></div></div>
+          ${(vue === "joueurs" ? joueurs : ligues).length ? `<ol class="rangs">${(vue === "joueurs" ? joueurs.map((j) => [j.rang, j.pseudo, j.nom, j.total]) : ligues.map((l, i) => [i + 1, l.nom || l.code, `${l.joueurs} ${pl(l.joueurs, "joueur", "joueurs")}`, l.total])).map(([r, n, s, p]) => `<li><span class="note">${r}</span><span><b>${ech(n)}</b> <span class="note">${ech(s)}</span></span><span class="pts">${nb(p)}</span></li>`).join("")}</ol>` : vide}</section>
+      </div>
+      <h2>Ce qu'il se passe ${ech(b.mots)}</h2>
+      <div class="grille">
+        <section class="bloc"><h3>Visiteurs par jour</h3>
+          ${colonnes(jours.map((j) => ({ n: j.joueurs, bulle: `${dire(j.jour)} : ${nb(j.joueurs)} visiteurs, ${nb(j.courses)} courses` })), "Visiteurs par jour")}
+          <div class="axe note"><span>${dire(jours[0].jour, { day: "numeric", month: "short" })}</span><span>${jours.length > 1 ? "aujourd'hui" : ""}</span></div>
+          <details id="d-jours"><summary>Voir le tableau</summary><div class="defile"><table><tr><th>Jour</th><th>Visiteurs</th><th>Courses</th><th>Écoutes</th><th>Invitations</th></tr>${jours.slice().reverse().map((j) => `<tr><td>${dire(j.jour, { day: "numeric", month: "short" })}</td><td>${nb(j.joueurs)}</td><td>${nb(j.courses)}</td><td>${nb(j.musique)}</td><td>${nb(j.invitations)}</td></tr>`).join("")}</table></div></details></section>
+        <section class="bloc"><h3>À quelle heure ils arrivent</h3>
+          ${colonnes(heures.map((x) => ({ n: x.n, bulle: `${x.h} h : ${nb(x.n)} ${pl(x.n, "visite", "visites")}` })), "Visites par heure de la journée, heure de Paris")}
+          <div class="axe note"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div></section>
+        <section class="bloc"><h3>D'où ils viennent (visites)</h3>${sources.length ? barres(sources, sources[0].n) : vide}</section>
+        <section class="bloc"><h3>Jusqu'où ils vont (joueurs)</h3>${T.joueurs ? barres(etapes, T.joueurs) : vide}</section>
+        <section class="bloc large"><h3>Combien tiennent pendant la course</h3>${tenue[0]?.n ? courbe(tenue) + `<details id="d-tenue"><summary>Voir le tableau</summary><div class="defile"><table><tr><th>Temps</th><th>Courses encore en course</th><th>Part</th></tr>${tenue.filter((p) => p.t % 10 === 0).map((p) => `<tr><td>${p.t ? minutes(p.t) : "Départ"}</td><td>${nb(p.n)}</td><td>${Math.round((100 * p.n) / tenue[0].n)} %</td></tr>`).join("")}</table></div></details>` : vide}</section>
+      </div>`;
+    if (document.querySelector(".faits")) document.querySelector(".faits").scrollLeft = glisse;
+    for (const id of ouvert) if ($(id)) $(id).open = true;
+  }
+  function ilYA(quand) {
+    const m = Math.max(0, Math.round((Date.now() - new Date(quand)) / 60000));
+    if (m < 1) return "à l'instant";
+    if (m < 60) return `il y a ${m} min`;
+    return m < 1440 ? `il y a ${Math.floor(m / 60)} h` : `il y a ${Math.floor(m / 1440)} j`;
+  }
+
+  // --- L'image story : 1080×1920, l'information dans le ciel, le bas libre ------
+  let blob = null, urlImage = null;
+  const fond = new Image(); fond.src = "assets/story-fond.webp";
+  function couper(g, texte, largeur) {
+    const lignes = [""];
+    for (const mot of texte.split(/ +/)) {
+      const essai = lignes.at(-1) ? `${lignes.at(-1)} ${mot}` : mot;
+      if (g.measureText(essai).width > largeur && lignes.at(-1)) lignes.push(mot); else lignes[lignes.length - 1] = essai;
+    }
+    return lignes;
+  }
+  async function dessiner(f) {
+    await Promise.all([fond.decode(), document.fonts.load('900 100px "Source Serif 2"')]);
+    const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+    const g = c.getContext("2d"), X = 100, W = 880, P = 64;
+    g.drawImage(fond, 0, 0, 1080, (1080 * fond.naturalHeight) / fond.naturalWidth);
+    let taille = 190;
+    const serif = () => { g.font = `900 ${taille}px "Source Serif 2", Georgia, serif`; };
+    for (serif(); g.measureText(f.gros).width > W - 2 * P && taille > 60; serif()) taille -= 4;
+    const corps = '500 50px "Helvetica Neue", Helvetica, Arial, sans-serif';
+    g.font = corps;
+    const lignes = couper(g, f.phrase, W - 2 * P), H = P + 60 + taille + 30 + lignes.length * 64 + P - 20, Y = 300;
+    g.fillStyle = "#fff"; g.strokeStyle = "#0d0d10"; g.lineWidth = 5;
+    g.beginPath(); g.roundRect(X, Y, W, H, 12); g.fill(); g.stroke();
+    g.textBaseline = "alphabetic"; g.fillStyle = "#0d0d10"; serif();
+    g.fillText(f.gros, X + P, Y + P + 40 + taille * 0.8, W - 2 * P);
+    g.font = corps;
+    lignes.forEach((l, i) => g.fillText(l, X + P, Y + P + 60 + taille + 40 + i * 64));
+    g.save(); g.translate(X + 40, Y - 45); g.rotate(-0.035);
+    g.font = '900 58px "Source Serif 2", Georgia, serif';
+    const w = g.measureText("J'ai un pote").width + 60;
+    g.fillStyle = "#d93820"; g.fillRect(0, 0, w, 90); g.fillStyle = "#fff"; g.fillText("J'ai un pote", 30, 63); g.restore();
+    return new Promise((ok, non) => c.toBlob((x) => (x ? ok(x) : non(new Error("image vide"))), "image/png"));
+  }
+  async function ouvrirStory(f, bouton) {
+    bouton.disabled = true;
+    try {
+      // L'image est prête AVANT le tap sur Partager : iOS refuse un partage qui
+      // n'est pas dans la pile d'appel du geste.
+      blob = await dessiner(f);
+      if (urlImage) URL.revokeObjectURL(urlImage);
+      urlImage = URL.createObjectURL(blob);
+      $("story-img").src = urlImage; $("story-img").alt = `${f.gros} ${f.phrase}`;
+      $("story-partager").hidden = !(navigator.canShare && navigator.canShare({ files: [fichier()] }));
+      $("story").showModal();
+    } catch (e) { bouton.textContent = "Image impossible"; }
+    bouton.disabled = false;
+  }
+  const fichier = () => new File([blob], "jai-un-pote.png", { type: "image/png" });
+  $("story-partager").onclick = () => navigator.share({ files: [fichier()] }).catch(() => {});
+  $("story-enregistrer").onclick = () => { const a = document.createElement("a"); a.href = urlImage; a.download = "jai-un-pote.png"; a.click(); };
+  $("story-fermer").onclick = () => $("story").close();
+
+  // --- Les gestes ------------------------------------------------------------------
+  function periodes() {
+    const depuis = concours ? dire(jourParis(new Date(concours.debut)), { day: "numeric", month: "short" }) : "";
+    $("periodes").innerHTML = [["jour", "Aujourd'hui"], ["concours", depuis ? `Depuis le ${depuis}` : "Concours"], ["semaine", "7 jours"], ["tout", "Tout"]].map(([k, n]) => `<button data-periode="${k}" aria-pressed="${k === periode}">${n}</button>`).join("");
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.periode) { periode = b.dataset.periode; periodes(); $("etat").textContent = "Chargement…"; charger(); }
+    if (b.dataset.vue) { vue = b.dataset.vue; afficher(); document.querySelector(`[data-vue="${vue}"]`).focus(); }
+    if (b.dataset.story) ouvrirStory(faits[b.dataset.story], b);
+    if (b.dataset.copier) {
+      const f = faits[b.dataset.copier];
+      try { await navigator.clipboard.writeText(`${f.gros} ${f.phrase}`); b.textContent = "Copié"; } catch (x) { b.textContent = "Copie refusée"; }
+      setTimeout(() => { b.textContent = "Copier"; }, 1500);
+    }
+  });
+  const bulle = $("bulle");
+  function montrer(texte, x, y) { bulle.textContent = texte; bulle.hidden = false; bulle.style.left = `${Math.min(innerWidth - 115, Math.max(115, x))}px`; bulle.style.top = `${y - 8}px`; }
+  function survol(e) {
+    const col = e.target.closest?.("[data-bulle]"), svg = e.target.closest?.("#courbe");
+    if (col) { const r = col.getBoundingClientRect(); return montrer(col.dataset.bulle, r.left + r.width / 2, r.top); }
+    const curseur = $("curseur");
+    if (svg && e.clientX) {
+      const r = svg.getBoundingClientRect(), k = r.width / L.w, pts = D.t.retention_courses;
+      const p = pts[Math.min(pts.length - 1, Math.max(0, Math.round((((e.clientX - r.left) / k - L.g) / (L.w - L.g - L.d)) * 34)))];
+      const x = L.g + (p.t / 170) * (L.w - L.g - L.d), y = L.haut + (1 - p.n / pts[0].n) * (L.h - L.haut - L.bas);
+      curseur.setAttribute("visibility", "visible"); curseur.setAttribute("transform", `translate(${x} 0)`); curseur.querySelector("circle").setAttribute("cy", y);
+      return montrer(`${p.t ? minutes(p.t) : "Départ"} : ${Math.round((100 * p.n) / pts[0].n)} % encore en course (${nb(p.n)} sur ${nb(pts[0].n)})`, r.left + x * k, r.top + y * k);
+    }
+    bulle.hidden = true; curseur?.setAttribute("visibility", "hidden");
+  }
+  document.addEventListener("pointermove", survol); document.addEventListener("pointerdown", survol); document.addEventListener("focusin", survol);
+  addEventListener("scroll", () => { bulle.hidden = true; }, { passive: true });
+
+  let large = innerWidth;
+  addEventListener("resize", () => { if (D && innerWidth !== large) { large = innerWidth; afficher(); } });
+
+  periodes();
+  charger().then(periodes);
+  // Rien ne se redessine pendant qu'une image story est ouverte ou page cachée.
+  setInterval(() => { if (!document.hidden && !$("story").open) charger(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("story").open) charger(); });
 })();
 </script>
 </body>
